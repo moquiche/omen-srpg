@@ -1,0 +1,39 @@
+{
+  "traits": [
+    {
+      "id": "giant_blood",
+      "name": "Giant's Blood",
+      "type": "positive_genetic",
+      "description": "Your lineage carries the strength of ancient giants.",
+      "effects": { "VIT": 15, "STR": 10 }
+    },
+    {
+      "id": "hemophiliac",
+      "name": "Hemophiliac",
+      "type": "negative_genetic",
+      "description": "Your blood refuses to clot. Bleeding damage is doubled.",
+      "effects": { "VIT": -20 }
+    },
+    {
+      "id": "charismatic",
+      "name": "Charismatic",
+      "type": "positive_acquired",
+      "description": "Moral and charming. Significantly increases Flirt success rate.",
+      "effects": { "PER": 7, "WIL": 7 }
+    },
+    {
+      "id": "coward",
+      "name": "Coward",
+      "type": "negative_acquired",
+      "description": "Coarse in conduct. Flees from combat when morale is low.",
+      "effects": { "WIL": -10, "AGI": 5 }
+    },
+    {
+      "id": "coarse",
+      "name": "Coarse",
+      "type": "negative_acquired",
+      "description": "Coarse in conduct and speech. Lacks politeness.",
+      "effects": { "PER": -5 }
+    }
+  ]
+}
