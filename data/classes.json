@@ -1,0 +1,36 @@
+{
+  "classes": [
+    {
+      "id": "novice_rider",
+      "name": "Novice Rider",
+      "tier": 1,
+      "stat_focus": ["STR", "AGI"],
+      "base_stats": { "hp": 100, "ap": 8, "hit": 20, "defl": 10 },
+      "requirements": {}
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "tier": 2,
+      "stat_focus": ["DEX", "PER"],
+      "base_stats": { "hp": 110, "ap": 10, "hit": 40, "defl": 15 },
+      "requirements": { "DEX": 15, "PER": 10 }
+    },
+    {
+      "id": "claymore_warrior",
+      "name": "Claymore Warrior",
+      "tier": 3,
+      "stat_focus": ["STR", "VIT"],
+      "base_stats": { "hp": 150, "ap": 9, "hit": 30, "defl": 20 },
+      "requirements": { "STR": 25, "VIT": 20 }
+    },
+    {
+      "id": "arch_druid",
+      "name": "Arch Druid",
+      "tier": 3,
+      "stat_focus": ["PER", "WIL"],
+      "base_stats": { "hp": 120, "ap": 10, "mhit": 45, "mres": 30 },
+      "requirements": { "PER": 30, "WIL": 25 }
+    }
+  ]
+}
