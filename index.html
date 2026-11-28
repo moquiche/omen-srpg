@@ -5,98 +5,86 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Omen SRPG</title>
     <link rel="stylesheet" href="style.css">
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
-    <!-- TOPO: Calendário Circular -->
-    <header id="top-calendar">
-        <div class="calendar-wrapper">
-            <div class="calendar-ring">
-                <div id="months-container" class="months-track"></div>
-            </div>
+    <!-- CAMADA DO MAPA (Interativa) -->
+    <div id="map-viewport">
+        <div id="map-content">
+            <!-- Imagem placeholder de um mapa -->
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2000&auto=format&fit=crop" id="map-bg-img" alt="Mapa">
         </div>
+    </div>
+
+    <!-- CAMADA DA INTERFACE (Estática sobre o mapa) -->
+    <div id="ui-layer">
         
-        <div class="center-controls">
-            <div class="year-text">C.E. <span id="year-val">1132</span></div>
-            <button id="btn-next-month">Avançar Mês ▶</button>
-        </div>
-        
-        <div id="resources-bar">
-            <span id="silver-display">Prata: 5000</span>
-            <span id="food-display">Comida: 2000</span>
-        </div>
-    </header>
+        <!-- TOPO: Calendário -->
+        <header id="top-calendar">
+            <div class="calendar-wrapper">
+                <div class="calendar-ring">
+                    <div id="months-container" class="months-track"></div>
+                </div>
+            </div>
+            <div class="center-controls">
+                <div class="year-text">C.E. <span id="year-val">1132</span></div>
+                <button id="btn-next-month">Avançar Mês ▶</button>
+            </div>
+        </header>
 
-    <!-- ÁREA CENTRAL -->
-    <main id="main-content">
-        <!-- MAPA -->
-        <div id="screen-map" class="screen active">
-            <div class="map-layout">
-                <div class="missions-panel">
-                    <h3>Decretos e Missões</h3>
-                    <div class="mission-card">
-                        <span class="mission-title">Royal Decree</span>
-                        <span class="mission-time">8 meses restantes</span>
-                    </div>
-                </div>
-                <div class="map-area">
-                    <h2>Mapa do Reino</h2>
-                    <p>Castelos e Fortalezas aparecerão aqui.</p>
-                </div>
+        <!-- ÍCONES LATERAIS (Esquerda e Direita) -->
+        <div class="side-icons left-side">
+            <div class="icon-btn"><span>⏳</span></div>
+            <div class="icon-btn"><span>🎒</span></div>
+            <div class="icon-btn"><span>📜</span></div>
+        </div>
+        <div class="side-icons right-side">
+            <div class="icon-btn"><span>✉️</span></div>
+            <div class="icon-btn"><span>🗂️</span></div>
+            <div class="icon-btn"><span>📦</span></div>
+        </div>
+
+        <!-- INFERIOR ESQUERDA: Missões -->
+        <div class="bottom-left-panel">
+            <div class="mission-card">
+                <span class="mission-title">Royal Decree (52/24)</span>
+            </div>
+            <div class="mission-card">
+                <span class="mission-title">Queen's Secret Order (75/24)</span>
+            </div>
+            <div class="mission-card active">
+                <span class="mission-title">Equipment IV</span>
+                <span class="mission-desc">Target: 2/3 | Time left: 32 months</span>
             </div>
         </div>
 
-        <!-- PERSONAGENS -->
-        <div id="screen-character" class="screen">
-            <div class="section-title"><h2>Membros da Casa</h2></div>
-            <div id="character-cards" class="card-grid"></div>
-        </div>
-
-        <!-- TROPAS -->
-        <div id="screen-troops" class="screen">
-            <div class="section-title"><h2>Tropas</h2></div>
-            <p style="padding: 15px; color: #7a6b5a;">Gerenciamento de exército em breve.</p>
-        </div>
-
-        <!-- CASTELO -->
-        <div id="screen-castle" class="screen">
-            <div class="section-title"><h2>Gestão do Castelo</h2></div>
-            <div class="castle-buildings">
-                <div class="building-card">
-                    <h3>🌾 Fazenda</h3>
-                    <p>Produz +200 Comida/mês.</p>
-                    <div id="farm-slots" class="worker-slots"></div>
-                </div>
-                <div class="building-card">
-                    <h3>⚔️ Campo de Treino</h3>
-                    <p>Dá EXP ao personagem.</p>
-                    <div id="training-slots" class="worker-slots"></div>
-                </div>
+        <!-- INFERIOR DIREITA: Bússola e Recursos -->
+        <div class="bottom-right-panel">
+            <div class="compass-btn">✥</div>
+            <div class="resources-display">
+                <div class="res-item">🪙 <span id="silver-display">5000</span></div>
+                <div class="res-item">💎 <span id="gems-display">0</span></div>
             </div>
-            <div class="section-title" style="margin-top:20px;"><h2>Alocar Trabalhador</h2></div>
-            <div id="worker-list" class="worker-list"></div>
         </div>
-    </main>
 
-    <!-- RODAPÉ -->
-    <nav id="bottom-nav">
-        <button class="nav-btn" data-target="character">
-            <span class="nav-icon">🛡️</span><span class="nav-label">Character</span>
-        </button>
-        <button class="nav-btn" data-target="troops">
-            <span class="nav-icon">⚔️</span><span class="nav-label">Troops</span>
-        </button>
-        <button class="nav-btn active" data-target="map">
-            <span class="nav-icon">🗺️</span><span class="nav-label">Map</span>
-        </button>
-        <button class="nav-btn" data-target="castle">
-            <span class="nav-icon">🏰</span><span class="nav-label">Castle</span>
-        </button>
-    </nav>
+        <!-- NAVEGAÇÃO INFERIOR -->
+        <nav id="bottom-nav">
+            <button class="nav-btn" data-target="character">
+                <span class="nav-icon">🛡️</span><span class="nav-label">Character</span>
+            </button>
+            <button class="nav-btn" data-target="troops">
+                <span class="nav-icon">⚔️</span><span class="nav-label">Troops</span>
+            </button>
+            <button class="nav-btn active" data-target="map">
+                <span class="nav-icon">🗺️</span><span class="nav-label">Map</span>
+            </button>
+            <button class="nav-btn" data-target="castle">
+                <span class="nav-icon">🏰</span><span class="nav-label">Castle</span>
+            </button>
+        </nav>
 
-    <!-- SCRIPTS -->
+    </div>
+
     <script type="module" src="game.js"></script>
 </body>
-  </html>
+</html>
