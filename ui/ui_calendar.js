@@ -1,9 +1,6 @@
-// ui/ui_calendar.js - Visual Module for Time and Resources
-
 export function renderCalendar(gameState) {
     var monthsContainer = document.getElementById('months-container');
     if (!monthsContainer) return;
-    
     monthsContainer.innerHTML = '';
     document.getElementById('year-val').innerText = gameState.castle.currentYear;
 
@@ -29,9 +26,5 @@ export function renderCalendar(gameState) {
 }
 
 export function updateResources(gameState) {
-    var silverDisplay = document.getElementById('silver-display');
-    var foodDisplay = document.getElementById('food-display');
-    
-    if (silverDisplay) silverDisplay.innerText = 'Prata: ' + gameState.castle.silver;
-    if (foodDisplay) foodDisplay.innerText = 'Comida: ' + gameState.castle.food;
+    // Função mantida para compatibilidade, mas os recursos são atualizados diretamente no game.js
 }
