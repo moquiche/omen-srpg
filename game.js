@@ -1,5 +1,12 @@
-// Game State - MVP Initialization
-var gameData = {
+// game.js - Main Entry Point and Game Loop
+import { renderCalendar, updateResources } from './ui/ui_calendar.js';
+import { renderCharacters, renderCastle } from './ui/ui_castle.js';
+import { advanceTime, processMonthlyEconomy } from './engine/calendar.js';
+import { assignWorker } from './engine/castle.js';
+import { saveGame, loadGame } from './engine/save.js';
+
+// Default state if no save exists
+const defaultData = {
     "castle": {
         "silver": 5000, "food": 2000, "currentMonth": 4, "currentYear": 1132,
         "baseSilverProduction": 500, "baseFoodProduction": 200, "foodConsumption": 300
@@ -22,167 +29,84 @@ var gameData = {
     ]
 };
 
-var selectedWorkerId = null;
+let gameData = defaultData;
+let selectedWorkerId = null;
 
-function drawCalendar() {
-    var monthsContainer = document.getElementById('months-container');
-    monthsContainer.innerHTML = '';
-    
-    document.getElementById('year-val').innerText = gameData.castle.currentYear;
-    document.getElementById('silver-display').innerText = 'Prata: ' + gameData.castle.silver;
-    document.getElementById('food-display').innerText = 'Comida: ' + gameData.castle.food;
-
-    var cx = 180, cy = 180, radius = 145;
-    var startAngle = -155, endAngle = -25;
-    var step = (endAngle - startAngle) / 11;
-
-    for (var i = 1; i <= 12; i++) {
-        var marker = document.createElement('div');
-        marker.className = 'month-marker';
-        if (i === gameData.castle.currentMonth) marker.className += ' active';
-        marker.innerText = i;
-        
-        var angle = startAngle + ((i - 1) * step);
-        var radian = angle * (Math.PI / 180);
-        var x = cx + (radius * Math.cos(radian));
-        var y = cy + (radius * Math.sin(radian));
-        
-        marker.style.left = x + 'px';
-        marker.style.top = y + 'px';
-        monthsContainer.appendChild(marker);
-    }
-}
-
-function nextMonth() {
-    gameData.castle.currentMonth++;
-    if (gameData.castle.currentMonth > 12) {
-        gameData.castle.currentMonth = 1;
-        gameData.castle.currentYear++;
-    }
-
-    var currentSilverProd = gameData.castle.baseSilverProduction;
-    var currentFoodProd = gameData.castle.baseFoodProduction;
-
-    for (var i = 0; i < gameData.characters.length; i++) {
-        var char = gameData.characters[i];
-        if (char.status === "Farm") {
-            currentFoodProd += 150;
+async function initGame() {
+    // 1. Try to load save from IndexedDB
+    try {
+        const savedData = await loadGame();
+        if (savedData) {
+            gameData = savedData;
+            console.log("Save data loaded successfully.");
         }
+    } catch (e) {
+        console.error("Failed to load save. Starting fresh.", e);
     }
 
-    gameData.castle.silver += currentSilverProd;
-    gameData.castle.food += currentFoodProd;
-    gameData.castle.food -= gameData.castle.foodConsumption;
+    // 2. Initial Render
+    updateUI();
 
-    if (gameData.castle.food < 0) {
-        gameData.castle.food = 0;
-        alert("O CASTELO PASSOU FOME! O moral das tropas caiu drasticamente.");
-    }
-
-    drawCalendar();
-    renderCastle();
-}
-
-function initGame() {
-    drawCalendar();
-    renderCharacters();
-    renderCastle();
-    document.getElementById('btn-next-month').addEventListener('click', nextMonth);
+    // 3. Setup Event Listeners
+    document.getElementById('btn-next-month').addEventListener('click', handleNextMonth);
     setupNavigation();
 }
 
-function renderCharacters() {
-    var container = document.getElementById('character-cards');
-    container.innerHTML = '';
-
-    for (var i = 0; i < gameData.characters.length; i++) {
-        var char = gameData.characters[i];
-        var card = document.createElement('div');
-        card.className = 'character-card';
-        
-        var html = '';
-        html += '<div class="char-header">';
-        html += '  <div><div class="char-name">' + char.name + ' <span style="font-size:10px; color:#666;">(' + char.age + ')</span></div>';
-        html += '  <div class="char-title">' + char.title + ' | ' + char.status + '</div></div>';
-        html += '  <div class="char-class">Lv. ' + char.level + '<span>' + char.class + '</span></div>';
-        html += '</div>';
-        
-        html += '<div class="char-body">';
-        var statsList = ['STR', 'VIT', 'DEX', 'PER', 'AGI', 'WIL'];
-        for (var j = 0; j < statsList.length; j++) {
-            var sName = statsList[j], val = char.stats[sName], cap = char.caps[sName], pot = char.potential[sName];
-            var percent = (val / cap) * 100;
-            if (percent > 100) percent = 100;
-            
-            html += '<div class="stat-row">';
-            html += '  <div class="stat-name">' + sName + '</div>';
-            html += '  <div class="stat-bar-container"><div class="stat-bar" style="width:' + percent + '%"></div></div>';
-            html += '  <div class="stat-values"><span class="stat-val">' + val + '</span> / <span class="pot-' + pot + '">' + pot + '</span></div>';
-            html += '</div>';
-        }
-        html += '</div>';
-        
-        card.innerHTML = html;
-        card.addEventListener('click', function() { this.querySelector('.char-body').classList.toggle('active'); });
-        container.appendChild(card);
-    }
+function updateUI() {
+    renderCalendar(gameData);
+    updateResources(gameData);
+    renderCharacters(gameData);
+    renderCastle(gameData, selectedWorkerId, handleWorkerClick);
 }
 
-function renderCastle() {
-    var farmSlot = document.getElementById('farm-slots');
-    var trainSlot = document.getElementById('training-slots');
-    farmSlot.innerHTML = '';
-    trainSlot.innerHTML = '';
-
-    for (var i = 0; i < gameData.characters.length; i++) {
-        var char = gameData.characters[i];
-        if (char.status === "Farm") {
-            farmSlot.innerHTML += '<div class="worker-token">' + char.name + '</div>';
-        } else if (char.status === "Train") {
-            trainSlot.innerHTML += '<div class="worker-token">' + char.name + '</div>';
+async function handleNextMonth() {
+    // 1. Advance Time
+    gameData = advanceTime(gameData);
+    
+    // 2. Economy & Events
+    const result = processMonthlyEconomy(gameData);
+    gameData = result.gameState;
+    
+    if (result.eventLogs.length > 0) {
+        for (let i = 0; i < result.eventLogs.length; i++) {
+            if (result.eventLogs[i].includes("STARVATION")) {
+                alert(result.eventLogs[i]);
+            } else {
+                console.log(result.eventLogs[i]);
+            }
         }
     }
 
-    if (farmSlot.innerHTML === '') farmSlot.innerHTML = '<span style="color:#555; font-size:12px; padding:5px;">Vazio</span>';
-    if (trainSlot.innerHTML === '') trainSlot.innerHTML = '<span style="color:#555; font-size:12px; padding:5px;">Vazio</span>';
+    // 3. Update UI and Auto-Save
+    updateUI();
+    await saveGame(gameData);
+}
 
-    var workerList = document.getElementById('worker-list');
-    workerList.innerHTML = '';
-
-    for (var k = 0; k < gameData.characters.length; k++) {
-        var c = gameData.characters[k];
-        var btn = document.createElement('button');
-        btn.className = 'worker-btn';
-        if (selectedWorkerId === c.id) btn.className += ' selected';
-        
-        var statusText = c.status === "Idle" ? "Disponível" : c.status;
-        btn.innerHTML = '<b>' + c.name + '</b> - ' + statusText;
-        
-        btn.onclick = (function(charId) {
-            return function() {
-                selectedWorkerId = charId;
-                renderCastle();
-                checkAssignment();
-            };
-        })(c.id);
-        
-        workerList.appendChild(btn);
-    }
+function handleWorkerClick(charId) {
+    selectedWorkerId = charId;
+    renderCastle(gameData, selectedWorkerId, handleWorkerClick);
+    checkAssignment();
 }
 
 function checkAssignment() {
     if (!selectedWorkerId) return;
-    var char = gameData.characters.find(function(c) { return c.id === selectedWorkerId; });
+    let char = gameData.characters.find(c => c.id === selectedWorkerId);
     if (!char) return;
 
     var action = prompt("Para onde enviar " + char.name + "?\nDigite: 1 para Fazenda, 2 para Treino, 3 para Descansar (Idle)");
     
-    if (action === "1") char.status = "Farm";
-    else if (action === "2") char.status = "Train";
-    else if (action === "3") char.status = "Idle";
+    let jobType = null;
+    if (action === "1") jobType = "Farm";
+    else if (action === "2") jobType = "Train";
+    else if (action === "3") jobType = "Idle";
+    
+    if (jobType) {
+        assignWorker(gameData, selectedWorkerId, jobType);
+        saveGame(gameData); 
+    }
     
     selectedWorkerId = null;
-    renderCastle();
+    updateUI();
 }
 
 function setupNavigation() {
