@@ -1,5 +1,3 @@
-// ui/ui_castle.js - Visual Module for Castle and Characters
-
 export function renderCharacters(gameState) {
     var container = document.getElementById('character-cards');
     if (!container) return;
@@ -33,40 +31,20 @@ export function renderCharacters(gameState) {
         html += '</div>';
         
         card.innerHTML = html;
-        card.addEventListener('click', function() { this.querySelector('.char-body').classList.toggle('active'); });
         container.appendChild(card);
     }
 }
 
 export function renderCastle(gameState, selectedWorkerId, onWorkerClick) {
-    var farmSlot = document.getElementById('farm-slots');
-    var trainSlot = document.getElementById('training-slots');
     var workerList = document.getElementById('worker-list');
-    
-    if (!farmSlot || !trainSlot || !workerList) return;
-
-    farmSlot.innerHTML = '';
-    trainSlot.innerHTML = '';
-
-    for (var i = 0; i < gameState.characters.length; i++) {
-        var char = gameState.characters[i];
-        if (char.status === "Farm") {
-            farmSlot.innerHTML += '<div class="worker-token">' + char.name + '</div>';
-        } else if (char.status === "Train") {
-            trainSlot.innerHTML += '<div class="worker-token">' + char.name + '</div>';
-        }
-    }
-
-    if (farmSlot.innerHTML === '') farmSlot.innerHTML = '<span style="color:#555; font-size:12px; padding:5px;">Vazio</span>';
-    if (trainSlot.innerHTML === '') trainSlot.innerHTML = '<span style="color:#555; font-size:12px; padding:5px;">Vazio</span>';
-
+    if (!workerList) return;
     workerList.innerHTML = '';
 
     for (var k = 0; k < gameState.characters.length; k++) {
         var c = gameState.characters[k];
         var btn = document.createElement('button');
         btn.className = 'worker-btn';
-        if (selectedWorkerId === c.id) btn.className += ' selected';
+        if (selectedWorkerId === c.id) btn.style.borderColor = '#ff9800';
         
         var statusText = c.status === "Idle" ? "Disponível" : c.status;
         btn.innerHTML = '<b>' + c.name + '</b> - ' + statusText;
@@ -77,4 +55,4 @@ export function renderCastle(gameState, selectedWorkerId, onWorkerClick) {
         
         workerList.appendChild(btn);
     }
-}
+    }
