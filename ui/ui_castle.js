@@ -1,4 +1,4 @@
-export function renderCharacters(gameState) {
+export function renderCharacters(gameState, onCharacterClick) {
     var container = document.getElementById('character-cards');
     if (!container) return;
     container.innerHTML = '';
@@ -15,6 +15,7 @@ export function renderCharacters(gameState) {
         html += '  <div class="char-class">Lv. ' + char.level + '<span>' + char.class + '</span></div>';
         html += '</div>';
         
+        // Preview dos atributos (sem abrir ainda)
         html += '<div class="char-body">';
         var statsList = ['STR', 'VIT', 'DEX', 'PER', 'AGI', 'WIL'];
         for (var j = 0; j < statsList.length; j++) {
@@ -31,6 +32,14 @@ export function renderCharacters(gameState) {
         html += '</div>';
         
         card.innerHTML = html;
+        
+        // Adiciona o evento de clique para abrir a tela de atributos
+        (function(charId) {
+            card.onclick = function() { 
+                if(onCharacterClick) onCharacterClick(charId); 
+            };
+        })(char.id);
+        
         container.appendChild(card);
     }
 }
@@ -55,4 +64,4 @@ export function renderCastle(gameState, selectedWorkerId, onWorkerClick) {
         
         workerList.appendChild(btn);
     }
-    }
+}
