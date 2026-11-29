@@ -8,75 +8,102 @@
 </head>
 <body>
 
-    <div id="map-viewport">
-        <div id="map-content">
-            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2000&auto=format&fit=crop" id="map-bg-img" alt="Mapa">
+    <!-- TELA DE INÍCIO -->
+    <div id="screen-start" class="full-screen active">
+        <h1>OMEN</h1>
+        <p class="lore-text">No vasto continente de Galtian, os antigos reinos caíram. Você é um plebeu sem nome, sem terras e sem futuro. Mas um ato de coragem diante do seu suserano pode mudar seu destino para sempre.</p>
+        <button id="btn-new-game" class="main-btn">Novo Jogo</button>
+    </div>
+
+    <!-- TELA DE CRIAÇÃO DE PERSONAGEM -->
+    <div id="screen-creation" class="full-screen">
+        <h2>Criação de Personagem</h2>
+        <div class="creation-form">
+            <label>Nome do Mercenário:</label>
+            <input type="text" id="char-name" placeholder="Digite seu nome" maxlength="15">
+            
+            <label>Origem / Raça:</label>
+            <select id="char-race">
+                <option value="galtian">Galtian (Humano Plebeu)</option>
+                <option value="high_elf">High Elf (Elfo Nobre)</option>
+            </select>
+
+            <label>Traço de Sangue Nobre (10%):</label>
+            <select id="char-bloodline">
+                <option value="none">Nenhum (Sangue Puro Plebeu)</option>
+                <option value="stark">Linhagem do Norte (Stark)</option>
+                <option value="lannister">Linhagem do Oeste (Lannister)</option>
+                <option value="targaryen">Linhagem do Dragão (Targaryen)</option>
+            </select>
+
+            <button id="btn-create" class="main-btn">Iniciar Jornada</button>
         </div>
     </div>
 
-    <div id="ui-layer">
-        
-        <header id="top-calendar">
-            <div class="calendar-wrapper">
-                <div class="calendar-ring">
-                    <div id="months-container" class="months-track"></div>
+    <!-- O JOGO PRINCIPAL (Oculto até criar o personagem) -->
+    <div id="game-container" style="display: none;">
+        <div id="map-viewport">
+            <div id="map-content">
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2000&auto=format&fit=crop" id="map-bg-img" alt="Mapa">
+            </div>
+        </div>
+
+        <div id="ui-layer">
+            <header id="top-calendar">
+                <div class="calendar-wrapper">
+                    <div class="calendar-ring">
+                        <div id="months-container" class="months-track"></div>
+                    </div>
+                    <div class="pointer"></div>
+                </div>
+                <div class="center-controls">
+                    <div class="year-text">C.E. <span id="year-val">0</span></div>
+                    <button id="btn-next-month">Avançar Mês ▶</button>
+                </div>
+            </header>
+
+            <div class="side-icons left-side">
+                <div class="icon-btn"><span>⏳</span></div>
+                <div class="icon-btn"><span>🎒</span></div>
+                <div class="icon-btn"><span>📜</span></div>
+            </div>
+            <div class="side-icons right-side">
+                <div class="icon-btn"><span>✉️</span></div>
+                <div class="icon-btn"><span>🗂️</span></div>
+                <div class="icon-btn"><span>📦</span></div>
+            </div>
+
+            <div class="bottom-left-panel">
+                <div class="mission-card">
+                    <span class="mission-title">Provação do Suserano</span>
                 </div>
             </div>
-            <div class="center-controls">
-                <div class="year-text">C.E. <span id="year-val">1132</span></div>
-                <button id="btn-next-month">Avançar Mês ▶</button>
-            </div>
-        </header>
 
-        <div class="side-icons left-side">
-            <div class="icon-btn"><span>⏳</span></div>
-            <div class="icon-btn"><span>🎒</span></div>
-            <div class="icon-btn"><span>📜</span></div>
+            <div class="bottom-right-panel">
+                <div class="compass-btn">✥</div>
+                <div class="resources-display">
+                    <div class="res-item">🪙 <span id="silver-display">1000</span></div>
+                    <div class="res-item">💎 <span id="gems-display">0</span></div>
+                </div>
+            </div>
+
+            <nav id="bottom-nav">
+                <button class="nav-btn" data-target="character">
+                    <span class="nav-icon">🛡️</span><span class="nav-label">Character</span>
+                </button>
+                <button class="nav-btn" data-target="troops">
+                    <span class="nav-icon">⚔️</span><span class="nav-label">Troops</span>
+                </button>
+                <button class="nav-btn active" data-target="map">
+                    <span class="nav-icon">🗺️</span><span class="nav-label">Map</span>
+                </button>
+                <button class="nav-btn" data-target="castle">
+                    <span class="nav-icon">🏰</span><span class="nav-label">Castle</span>
+                </button>
+            </nav>
         </div>
-        <div class="side-icons right-side">
-            <div class="icon-btn"><span>✉️</span></div>
-            <div class="icon-btn"><span>🗂️</span></div>
-            <div class="icon-btn"><span>📦</span></div>
-        </div>
-
-        <div class="bottom-left-panel">
-            <div class="mission-card">
-                <span class="mission-title">Royal Decree (52/24)</span>
-            </div>
-            <div class="mission-card">
-                <span class="mission-title">Queen's Secret Order (75/24)</span>
-            </div>
-            <div class="mission-card active">
-                <span class="mission-title">Equipment IV</span>
-                <span class="mission-desc">Target: 2/3 | Time left: 32 months</span>
-            </div>
-        </div>
-
-        <div class="bottom-right-panel">
-            <div class="compass-btn">✥</div>
-            <div class="resources-display">
-                <div class="res-item">🪙 <span id="silver-display">5000</span></div>
-                <div class="res-item">💎 <span id="gems-display">0</span></div>
-            </div>
-        </div>
-
-        <nav id="bottom-nav">
-            <button class="nav-btn" data-target="character">
-                <span class="nav-icon">🛡️</span><span class="nav-label">Character</span>
-            </button>
-            <button class="nav-btn" data-target="troops">
-                <span class="nav-icon">⚔️</span><span class="nav-label">Troops</span>
-            </button>
-            <button class="nav-btn active" data-target="map">
-                <span class="nav-icon">🗺️</span><span class="nav-label">Map</span>
-            </button>
-            <button class="nav-btn" data-target="castle">
-                <span class="nav-icon">🏰</span><span class="nav-label">Castle</span>
-            </button>
-        </nav>
-
     </div>
 
     <script type="module" src="game.js"></script>
 </body>
-                </html>
+</html>
