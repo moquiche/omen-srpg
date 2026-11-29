@@ -4,23 +4,58 @@ import { advanceTime, processMonthlyEconomy } from './engine/calendar.js';
 import { assignWorker } from './engine/castle.js';
 import { saveGame, loadGame } from './engine/save.js';
 
-const defaultData = {
-    "castle": { "silver": 5000, "food": 2000, "currentMonth": 4, "currentYear": 1132, "baseSilverProduction": 500, "baseFoodProduction": 200, "foodConsumption": 300 },
-    "characters": [
-        { "id": "char_001", "name": "Eddard", "title": "The Quiet Wolf", "age": 45, "level": 15, "class": "Claymore Warrior", "status": "Idle", "potential": { "STR": "S", "VIT": "B", "DEX": "C", "PER": "E", "AGI": "A", "WIL": "C" }, "stats": { "STR": 145, "VIT": 95, "DEX": 45, "PER": 12, "AGI": 130, "WIL": 30 }, "caps": { "STR": 200, "VIT": 110, "DEX": 80, "PER": 30, "AGI": 150, "WIL": 80 } },
-        { "id": "char_002", "name": "Robb", "title": "The Young Wolf", "age": 16, "level": 5, "class": "Novice Rider", "status": "Idle", "potential": { "STR": "A", "VIT": "C", "DEX": "B", "PER": "B", "AGI": "A", "WIL": "D" }, "stats": { "STR": 50, "VIT": 40, "DEX": 35, "PER": 25, "AGI": 60, "WIL": 15 }, "caps": { "STR": 150, "VIT": 80, "DEX": 110, "PER": 110, "AGI": 150, "WIL": 50 } }
-    ]
+// Estado inicial do jogo (zerado)
+let gameData = {
+    "castle": { "silver": 1000, "food": 1000, "currentMonth": 1, "currentYear": 0, "baseSilverProduction": 500, "baseFoodProduction": 200, "foodConsumption": 300 },
+    "characters": []
 };
 
-let gameData = defaultData;
 let selectedWorkerId = null;
 
-async function initGame() {
-    try {
-        const savedData = await loadGame();
-        if (savedData) gameData = savedData;
-    } catch (e) { console.error("Erro load:", e); }
+function initGame() {
+    // 1. Configura a tela inicial
+    document.getElementById('btn-new-game').addEventListener('click', () => {
+        document.getElementById('screen-start').classList.remove('active');
+        document.getElementById('screen-creation').classList.add('active');
+    });
 
+    // 2. Configura o botão de criar personagem
+    document.getElementById('btn-create').addEventListener('click', createCharacter);
+}
+
+function createCharacter() {
+    const name = document.getElementById('char-name').value || "Guerreiro";
+    const race = document.getElementById('char-race').value;
+    const bloodline = document.getElementById('char-bloodline').value;
+
+    // Cria o personagem plebeu com 10% de sangue
+    const newChar = {
+        id: "char_001",
+        name: name,
+        title: "The Nameless",
+        age: 15,
+        level: 1,
+        class: "Novice Rider",
+        status: "Idle",
+        potential: { "STR": "C", "VIT": "C", "DEX": "C", "PER": "C", "AGI": "C", "WIL": "C" },
+        stats: { "STR": 10, "VIT": 10, "DEX": 10, "PER": 10, "AGI": 10, "WIL": 10 },
+        caps: { "STR": 80, "VIT": 80, "DEX": 80, "PER": 80, "AGI": 80, "WIL": 80 },
+        bloodline: bloodline,
+        race: race
+    };
+
+    gameData.characters.push(newChar);
+
+    // Esconde a criação e mostra o jogo
+    document.getElementById('screen-creation').classList.remove('active');
+    document.getElementById('game-container').style.display = 'block';
+
+    // Inicia o motor do jogo principal
+    startGameEngine();
+}
+
+async function startGameEngine() {
+    // Adiciona classes para a interface do mapa
     document.getElementById('top-calendar').classList.add('map-hud');
     document.querySelector('.left-side').classList.add('map-hud');
     document.querySelector('.right-side').classList.add('map-hud');
@@ -33,6 +68,7 @@ async function initGame() {
     document.getElementById('btn-next-month').addEventListener('click', handleNextMonth);
     setupNavigation();
     setupMapDrag();
+    saveGame(gameData); // Salva o novo jogo
 }
 
 function updateUI() {
@@ -83,11 +119,9 @@ function createSecondaryScreens() {
     const screenChar = document.createElement('div');
     screenChar.id = 'screen-character'; screenChar.className = 'screen';
     screenChar.innerHTML = '<div class="section-title"><h2>Membros da Casa</h2></div><div id="character-cards" class="card-grid"></div>';
-    
     const screenCastle = document.createElement('div');
     screenCastle.id = 'screen-castle'; screenCastle.className = 'screen';
     screenCastle.innerHTML = '<div class="section-title"><h2>Gestão do Castelo</h2></div><div id="worker-list" style="display:flex; flex-direction:column;"></div>';
-
     main.appendChild(screenChar);
     main.appendChild(screenCastle);
 }
@@ -102,7 +136,6 @@ function setupNavigation() {
         navBtns[i].addEventListener('click', function() {
             for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
             for (var k = 0; k < screens.length; k++) screens[k].classList.remove('active');
-
             this.classList.add('active');
             var target = this.getAttribute('data-target');
             
