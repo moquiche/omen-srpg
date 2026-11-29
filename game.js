@@ -10,6 +10,8 @@ let gameData = {
 };
 
 let selectedWorkerId = null;
+// Variáveis globais para controlar o arrasto
+let currentX = 0, currentY = 0; 
 
 function initGame() {
     document.getElementById('btn-new-game').addEventListener('click', () => {
@@ -18,6 +20,7 @@ function initGame() {
     });
 
     document.getElementById('btn-create').addEventListener('click', createCharacter);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
 }
 
 function createCharacter() {
@@ -25,21 +28,11 @@ function createCharacter() {
     const bloodline = document.getElementById('char-bloodline').value;
 
     const newChar = {
-        id: "char_001",
-        name: name,
-        title: "The Nameless",
-        age: 15,
-        level: 1,
-        class: "Novice Rider",
-        status: "Idle",
+        id: "char_001", name: name, title: "The Nameless", age: 15, level: 1, class: "Novice Rider", status: "Idle",
         potential: { "STR": "C", "VIT": "C", "DEX": "C", "PER": "C", "AGI": "C", "WIL": "C" },
         stats: { "STR": 10, "VIT": 10, "DEX": 10, "PER": 10, "AGI": 10, "WIL": 10 },
         caps: { "STR": 80, "VIT": 80, "DEX": 80, "PER": 80, "AGI": 80, "WIL": 80 },
-        bloodline: {
-            galtian: 90,   // 90% Plebeu sempre
-            noble: bloodline, // 10% da casa escolhida
-            noblePercent: 10
-        }
+        bloodline: { galtian: 90, noble: bloodline, noblePercent: 10 }
     };
 
     gameData.characters.push(newChar);
@@ -55,20 +48,37 @@ async function startGameEngine() {
     document.querySelector('.right-side').classList.add('map-hud');
     document.querySelector('.bottom-left-panel').classList.add('map-hud');
     document.querySelector('.bottom-right-panel').classList.add('map-hud');
+    document.querySelector('.top-right-settings').classList.add('map-hud');
 
     createSecondaryScreens();
     updateUI();
     
     document.getElementById('btn-next-month').addEventListener('click', handleNextMonth);
+    document.getElementById('btn-center-map').addEventListener('click', centerMap); // Botão de centralizar
     setupNavigation();
     setupMapDrag();
+    setupModals();
     saveGame(gameData);
+}
+
+// NOVA FUNÇÃO: Centralizar o mapa no jogador
+function centerMap() {
+    currentX = 0;
+    currentY = 0;
+    const mapContent = document.getElementById('map-content');
+    mapContent.style.transition = 'transform 0.3s ease-out'; // Animação suave ao voltar
+    mapContent.style.transform = 'translate(0px, 0px)';
+    
+    // Remove a transição depois para não atrapalhar o arrasto
+    setTimeout(() => {
+        mapContent.style.transition = 'transform 0.1s ease-out';
+    }, 300);
 }
 
 function updateUI() {
     renderCalendar(gameData);
     document.getElementById('silver-display').innerText = gameData.castle.silver;
-    renderCharacters(gameData, openAttributeScreen); // Passa a função de abrir tela
+    renderCharacters(gameData, openAttributeScreen); 
     renderCastle(gameData, selectedWorkerId, handleWorkerClick);
 }
 
@@ -97,22 +107,95 @@ function handleWorkerClick(charId) {
     saveGame(gameData);
 }
 
-// Placeholder para a futura tela de atributos igual a do KoA
 function openAttributeScreen(charId) {
     const char = gameData.characters.find(c => c.id === charId);
     if(!char) return;
-    alert("Abrindo tela de atributos de: " + char.name + "\n\nSangue: 90% Galtian, 10% " + char.bloodline.noble);
+    alert("Abrindo tela de atributos de: " + char.name);
 }
 
 function setupMapDrag() {
     const mapContent = document.getElementById('map-content');
-    let isDragging = false, startX, startY, currentX = 0, currentY = 0;
-    mapContent.addEventListener('touchstart', (e) => { isDragging = true; startX = e.touches[0].clientX - currentX; startY = e.touches[0].clientY - currentY; });
-    mapContent.addEventListener('touchmove', (e) => { if (!isDragging) return; currentX = e.touches[0].clientX - startX; currentY = e.touches[0].clientY - startY; mapContent.style.transform = `translate(${currentX}px, ${currentY}px)`; });
-    mapContent.addEventListener('touchend', () => { isDragging = false; });
-    mapContent.addEventListener('mousedown', (e) => { isDragging = true; startX = e.clientX - currentX; startY = e.clientY - currentY; });
-    window.addEventListener('mousemove', (e) => { if (!isDragging) return; currentX = e.clientX - startX; currentY = e.clientY - startY; mapContent.style.transform = `translate(${currentX}px, ${currentY}px)`; });
-    window.addEventListener('mouseup', () => { isDragging = false; });
+    let isDragging = false, startX, startY;
+    
+    mapContent.addEventListener('touchstart', (e) => { 
+        isDragging = true; 
+        startX = e.touches[0].clientX - currentX; 
+        startY = e.touches[0].clientY - currentY; 
+        mapContent.style.transition = 'none'; // Desativa transição ao arrastar
+    });
+    
+    mapContent.addEventListener('touchmove', (e) => { 
+        if (!isDragging) return; 
+        currentX = e.touches[0].clientX - startX; 
+        currentY = e.touches[0].clientY - startY; 
+        mapContent.style.transform = `translate(${currentX}px, ${currentY}px)`; 
+    });
+    
+    mapContent.addEventListener('touchend', () => { 
+        isDragging = false; 
+        mapContent.style.transition = 'transform 0.1s ease-out'; // Restaura transição
+    });
+    
+    mapContent.addEventListener('mousedown', (e) => { 
+        isDragging = true; 
+        startX = e.clientX - currentX; 
+        startY = e.clientY - currentY; 
+        mapContent.style.transition = 'none';
+    });
+    
+    window.addEventListener('mousemove', (e) => { 
+        if (!isDragging) return; 
+        currentX = e.clientX - startX; 
+        currentY = e.clientY - startY; 
+        mapContent.style.transform = `translate(${currentX}px, ${currentY}px)`; 
+    });
+    
+    window.addEventListener('mouseup', () => { 
+        isDragging = false; 
+        mapContent.style.transition = 'transform 0.1s ease-out';
+    });
+}
+
+// (Mantenha as funções setupModals, closeModal, createSecondaryScreens e setupNavigation exatamente como estão)
+function setupModals() {
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+
+    const openModal = (title, htmlContent) => {
+        modalTitle.innerText = title;
+        modalBody.innerHTML = htmlContent;
+        modalOverlay.classList.add('active');
+    };
+
+    document.getElementById('btn-open-settings').addEventListener('click', () => {
+        let html = `<div style="text-align:center; margin-bottom: 20px;"><p>ID: 16503797</p><p style="color:#8c6d31; margin-top:5px;">Language: English (US)</p></div><div style="display:flex; justify-content:space-between; margin-bottom: 10px;"><span>Music</span> <span>🔊 ▬▬▬▬</span></div><div style="display:flex; justify-content:space-between; margin-bottom: 10px;"><span>Sound Effects</span> <span>🔊 ▬▬▬▬</span></div><button class="main-btn" style="width:100%; margin-top:20px; background:#8c2a2a; border-color:#ff5722;">Log Out</button>`;
+        openModal("System Settings", html);
+    });
+
+    document.getElementById('btn-open-info').addEventListener('click', () => {
+        let html = `<div style="background:#252220; padding:10px; border-radius:5px; margin-bottom:10px; border-left:3px solid #4caf50;"><p style="font-size:10px; color:#888;">12/1132</p><p>Adair's children Kelly has grown up and can join battle.</p></div><div style="background:#252220; padding:10px; border-radius:5px; margin-bottom:10px; border-left:3px solid #4caf50;"><p style="font-size:10px; color:#888;">11/1132</p><p>Ken's wife Mackenzie is pregnant!</p></div>`;
+        openModal("Info", html);
+    });
+
+    document.getElementById('btn-open-mail').addEventListener('click', () => {
+        let html = `<div style="background:#252220; padding:15px; border-radius:5px; border:1px solid #4a3e31; display:flex; justify-content:space-between;"><div><p style="color:#ff9800; font-weight:bold;">Data migration compensation!</p><p style="font-size:12px; color:#888;">2024-06-07</p></div><div style="font-size:24px;">📦</div></div>`;
+        openModal("Mail", html);
+    });
+
+    document.getElementById('btn-open-events').addEventListener('click', () => {
+        let html = `<div style="background:#2a1a10; padding:15px; border-radius:5px; margin-bottom:10px; border:1px solid #ff9800;"><p style="color:#ff9800; font-weight:bold; font-size:16px;">Psalms of the Gods - Chapter 43</p><p style="font-size:12px; margin-top:5px;">Kreene, the God of Dance...</p><p style="font-size:10px; color:#ff9800; margin-top:10px;">Active Date: 2026/11/16 ~ 2026/12/12</p></div><div style="background:#1a1a1a; padding:15px; border-radius:5px; border:1px solid #333;"><p style="color:#d4c4a8; font-weight:bold; font-size:16px;">Barbarian Sequel</p><p style="font-size:12px; margin-top:5px;">There seems to be sporadic barbarian attacks...</p></div>`;
+        openModal("Events", html);
+    });
+
+    document.getElementById('btn-open-market').addEventListener('click', () => {
+        let html = `<div style="text-align:center; margin-bottom:15px; color:#ff9800; font-size:16px;">Today's special offer: goods come from Fordrassil.</div><div style="display:flex; justify-content:space-around; margin-bottom:15px;"><div style="text-align:center; background:#252220; padding:10px; border-radius:5px; width:30%;"><p style="font-size:24px;">🥩</p><p style="font-size:10px; color:#8c6d31;">Sold Out</p></div><div style="text-align:center; background:#252220; padding:10px; border-radius:5px; width:30%;"><p style="font-size:24px;">🍄</p><p style="font-size:10px; color:#ff9800;">1</p><p style="font-size:10px; color:#2196f3;">💎 14</p></div><div style="text-align:center; background:#252220; padding:10px; border-radius:5px; width:30%;"><p style="font-size:24px;">🪙</p><p style="font-size:10px; color:#ff9800;">1000</p><p style="font-size:10px; color:#2196f3;">💎 8</p></div></div><p style="text-align:center; font-size:12px; color:#888;">Monthly Refresh after: 02 days</p>`;
+        openModal("Daily Market", html);
+    });
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('active');
 }
 
 function createSecondaryScreens() {
@@ -120,11 +203,9 @@ function createSecondaryScreens() {
     const screenChar = document.createElement('div');
     screenChar.id = 'screen-character'; screenChar.className = 'screen';
     screenChar.innerHTML = '<div class="section-title"><h2>Membros da Casa</h2></div><div id="character-cards" class="card-grid"></div>';
-    
     const screenCastle = document.createElement('div');
     screenCastle.id = 'screen-castle'; screenCastle.className = 'screen';
     screenCastle.innerHTML = '<div class="section-title"><h2>Gestão do Castelo</h2></div><div id="worker-list" style="display:flex; flex-direction:column;"></div>';
-
     main.appendChild(screenChar);
     main.appendChild(screenCastle);
 }
