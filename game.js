@@ -4,7 +4,6 @@ import { advanceTime, processMonthlyEconomy } from './engine/calendar.js';
 import { assignWorker } from './engine/castle.js';
 import { saveGame, loadGame } from './engine/save.js';
 
-// Estado inicial do jogo (zerado)
 let gameData = {
     "castle": { "silver": 1000, "food": 1000, "currentMonth": 1, "currentYear": 0, "baseSilverProduction": 500, "baseFoodProduction": 200, "foodConsumption": 300 },
     "characters": []
@@ -13,22 +12,18 @@ let gameData = {
 let selectedWorkerId = null;
 
 function initGame() {
-    // 1. Configura a tela inicial
     document.getElementById('btn-new-game').addEventListener('click', () => {
         document.getElementById('screen-start').classList.remove('active');
         document.getElementById('screen-creation').classList.add('active');
     });
 
-    // 2. Configura o botão de criar personagem
     document.getElementById('btn-create').addEventListener('click', createCharacter);
 }
 
 function createCharacter() {
     const name = document.getElementById('char-name').value || "Guerreiro";
-    const race = document.getElementById('char-race').value;
     const bloodline = document.getElementById('char-bloodline').value;
 
-    // Cria o personagem plebeu com 10% de sangue
     const newChar = {
         id: "char_001",
         name: name,
@@ -40,22 +35,21 @@ function createCharacter() {
         potential: { "STR": "C", "VIT": "C", "DEX": "C", "PER": "C", "AGI": "C", "WIL": "C" },
         stats: { "STR": 10, "VIT": 10, "DEX": 10, "PER": 10, "AGI": 10, "WIL": 10 },
         caps: { "STR": 80, "VIT": 80, "DEX": 80, "PER": 80, "AGI": 80, "WIL": 80 },
-        bloodline: bloodline,
-        race: race
+        bloodline: {
+            galtian: 90,   // 90% Plebeu sempre
+            noble: bloodline, // 10% da casa escolhida
+            noblePercent: 10
+        }
     };
 
     gameData.characters.push(newChar);
-
-    // Esconde a criação e mostra o jogo
     document.getElementById('screen-creation').classList.remove('active');
     document.getElementById('game-container').style.display = 'block';
 
-    // Inicia o motor do jogo principal
     startGameEngine();
 }
 
 async function startGameEngine() {
-    // Adiciona classes para a interface do mapa
     document.getElementById('top-calendar').classList.add('map-hud');
     document.querySelector('.left-side').classList.add('map-hud');
     document.querySelector('.right-side').classList.add('map-hud');
@@ -68,13 +62,13 @@ async function startGameEngine() {
     document.getElementById('btn-next-month').addEventListener('click', handleNextMonth);
     setupNavigation();
     setupMapDrag();
-    saveGame(gameData); // Salva o novo jogo
+    saveGame(gameData);
 }
 
 function updateUI() {
     renderCalendar(gameData);
     document.getElementById('silver-display').innerText = gameData.castle.silver;
-    renderCharacters(gameData);
+    renderCharacters(gameData, openAttributeScreen); // Passa a função de abrir tela
     renderCastle(gameData, selectedWorkerId, handleWorkerClick);
 }
 
@@ -103,6 +97,13 @@ function handleWorkerClick(charId) {
     saveGame(gameData);
 }
 
+// Placeholder para a futura tela de atributos igual a do KoA
+function openAttributeScreen(charId) {
+    const char = gameData.characters.find(c => c.id === charId);
+    if(!char) return;
+    alert("Abrindo tela de atributos de: " + char.name + "\n\nSangue: 90% Galtian, 10% " + char.bloodline.noble);
+}
+
 function setupMapDrag() {
     const mapContent = document.getElementById('map-content');
     let isDragging = false, startX, startY, currentX = 0, currentY = 0;
@@ -119,9 +120,11 @@ function createSecondaryScreens() {
     const screenChar = document.createElement('div');
     screenChar.id = 'screen-character'; screenChar.className = 'screen';
     screenChar.innerHTML = '<div class="section-title"><h2>Membros da Casa</h2></div><div id="character-cards" class="card-grid"></div>';
+    
     const screenCastle = document.createElement('div');
     screenCastle.id = 'screen-castle'; screenCastle.className = 'screen';
     screenCastle.innerHTML = '<div class="section-title"><h2>Gestão do Castelo</h2></div><div id="worker-list" style="display:flex; flex-direction:column;"></div>';
+
     main.appendChild(screenChar);
     main.appendChild(screenCastle);
 }
