@@ -26,8 +26,8 @@
             <select id="char-bloodline">
                 <option value="stark">Linhagem do Norte (Stark)</option>
                 <option value="lannister">Linhagem do Oeste (Lannister)</option>
-                <option value="targaryen">Linhagem do Dragão (Targaryen)</option>
-                <option value="high_elf">Linhagem Élfica (High Elf)</option>
+                <option value="dragão">Linhagem do Dragão (Targaryen)</option>
+                <option value="elfo">Linhagem Élfica (High Elf)</option>
             </select>
 
             <button id="btn-create" class="main-btn">Iniciar Jornada</button>
@@ -39,35 +39,42 @@
         <div id="map-viewport">
             <div id="map-content">
                 <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2000&auto=format&fit=crop" id="map-bg-img" alt="Mapa">
+                
+                <!-- MARCADOR DO JOGADOR -->
+                <div id="player-marker">
+                    <div class="marker-flag">🚩</div>
+                    <div class="marker-shield">🛡️</div>
+                </div>
             </div>
         </div>
 
         <div id="ui-layer">
-            <!-- Calendário em Meia-Lua -->
+            <div class="top-right-settings">
+                <div class="icon-btn" id="btn-open-settings"><span>⚙️</span></div>
+            </div>
+
             <header id="top-calendar">
-                <div class="calendar-ring">
-                    <div id="months-container" class="months-track"></div>
+                <div class="calendar-wrapper">
+                    <div class="calendar-ring">
+                        <div id="months-container" class="months-track"></div>
+                    </div>
                 </div>
-                <div class="pointer"></div>
                 <div class="center-controls">
                     <div class="year-text">C.E. <span id="year-val">0</span></div>
-                    <button id="btn-next-month">Avançar Mês ▶</button>
                 </div>
             </header>
 
-            <!-- Ícones Laterais -->
             <div class="side-icons left-side">
-                <div class="icon-btn"><span>⏳</span></div>
+                <div class="icon-btn" id="btn-next-month"><span>⏳</span></div>
                 <div class="icon-btn"><span>🎒</span></div>
-                <div class="icon-btn"><span>📜</span></div>
+                <div class="icon-btn" id="btn-open-info"><span>📜</span></div>
             </div>
             <div class="side-icons right-side">
-                <div class="icon-btn"><span>✉️</span></div>
-                <div class="icon-btn"><span>🗂️</span></div>
-                <div class="icon-btn"><span>📦</span></div>
+                <div class="icon-btn" id="btn-open-mail"><span>✉️</span></div>
+                <div class="icon-btn" id="btn-open-events"><span>🗂️</span></div>
+                <div class="icon-btn" id="btn-open-market"><span>📦</span></div>
             </div>
 
-            <!-- Missões e Recursos -->
             <div class="bottom-left-panel">
                 <div class="mission-card">
                     <span class="mission-title">Provação do Suserano</span>
@@ -75,14 +82,14 @@
             </div>
 
             <div class="bottom-right-panel">
-                <div class="compass-btn">✥</div>
+                <!-- BOTÃO DE CENTRALIZAR MAPA -->
+                <div class="compass-btn" id="btn-center-map">✥</div>
                 <div class="resources-display">
                     <div class="res-item">🪙 <span id="silver-display">1000</span></div>
                     <div class="res-item">💎 <span id="gems-display">0</span></div>
                 </div>
             </div>
 
-            <!-- Navegação Inferior -->
             <nav id="bottom-nav">
                 <button class="nav-btn" data-target="character">
                     <span class="nav-icon">🛡️</span><span class="nav-label">Character</span>
@@ -97,6 +104,19 @@
                     <span class="nav-icon">🏰</span><span class="nav-label">Castle</span>
                 </button>
             </nav>
+        </div>
+    </div>
+
+    <!-- OVERLAY DE MODAIS -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content" id="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Título</h3>
+                <button id="btn-close-modal" class="close-btn">✖</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Conteúdo Dinâmico -->
+            </div>
         </div>
     </div>
 
